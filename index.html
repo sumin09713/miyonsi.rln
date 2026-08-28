@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대신이의 두근두근 미연시</title>
+    <style>
+        body {
+            background-color: #ffe6ee;
+            font-family: 'Malgun Gothic', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        #game-container {
+            width: 850px;
+            height: 600px;
+            background-color: #fff0f5;
+            border: 4px solid #ffb6c1;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Setup Screen */
+        #setup-screen {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .title {
+            color: #d87093;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 80%;
+        }
+
+        label {
+            font-weight: bold;
+            color: #d87093;
+            font-size: 14px;
+        }
+
+        input[type="text"], select, input[type="file"] {
+            padding: 8px 12px;
+            border: 2px solid #ffb6c1;
+            border-radius: 8px;
+            outline: none;
+            background-color: white;
+        }
+
+        button.start-btn {
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(255, 105, 180, 0.3);
+        }
+
+        button.start-btn:hover {
+            background-color: #ff1493;
+            transform: scale(1.03);
+        }
+
+        /* Game Screen */
+        #main-game {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #top-bar {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #ffb6c1;
+            font-weight: bold;
+            color: #ff1493;
+            z-index: 10;
+        }
+
+        #character-display {
+            width: 100%;
+            height: 68%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .char-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 40%;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .char-avatar {
+            max-height: 80%;
+            max-width: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .char-avatar-fallback {
+            width: 180px;
+            height: 220px;
+            background: #ffe6ee;
+            border: 3px dashed #ffb6c1;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+
+        .char-label {
+            background: rgba(255, 182, 193, 0.9);
+            color: #721c24;
+            font-weight: bold;
+            padding: 4px 14px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        /* Dialogue Box */
+        #dialogue-box {
+            height: 32%;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 4px solid #ffb6c1;
+            padding: 15px 25px;
+            box-sizing: border-box;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #name-tag {
+            font-weight: bold;
+            color: #c71585;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        #dialogue-text {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .click-notice {
+            position: absolute;
+            right: 20px;
+            bottom: 12px;
+            font-size: 12px;
+            color: #ff69b4;
+            animation: blink 1s infinite;
+        }
+
+        /* Choices Overlay */
+        #choice-container {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        .choice-btn {
+            width: 75%;
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #ff69b4;
+            border-radius: 25px;
+            color: #d87093;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .choice-btn:hover {
+            background: #ff69b4;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- 설정 화면 -->
+    <div id="setup-screen">
+        <div class="title">💕 대신이의 두근두근 미연시 💕</div>
+
+        <div class="input-group">
+            <label for="player-name">주인공(내 캐릭터) 이름:</label>
+            <input type="text" id="player-name" value="대신이">
+        </div>
+
+        <div class="input-group">
+            <label for="player-image">주인공 사진 (선택 사항):</label>
+            <input type="file" id="player-image" accept="image/*">
+        </div>
+
+        <div class="input-group">
+            <label for="char-select">공략 대상 캐릭터 선택:</label>
+            <select id="char-select">
+                <option value="프릴">프릴 (안하무인 건방진 존댓말)</option>
+                <option value="다이아나">다이아나 (신나는 애교파)</option>
+                <option value="린">린 (말수 적고 단답형 공격파)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="char-image">상대 캐릭터 사진 (선택 사항):</label>
+            <input type="file" id="char-image" accept="image/*">
+        </div>
+
+        <button class="start-btn" onclick="startGame()">▶ 게임 시작하기</button>
+    </div>
+
+    <!-- 게임 진행 화면 -->
+    <div id="main-game">
+        <div id="top-bar">호감도: <span id="affection-score">50</span> / 100</div>
+
+        <div id="character-display">
+            <div class="char-box">
+                <span class="char-label" id="player-label">나</span>
+                <div id="player-avatar-container"></div>
+            </div>
+            <div class="char-box">
+                <span class="char-label" id="target-label">상대</span>
+                <div id="target-avatar-container"></div>
+            </div>
+        </div>
+
+        <div id="choice-container"></div>
+
+        <div id="dialogue-box" onclick="handleBoxClick()">
+            <div id="name-tag">이름</div>
+            <div id="dialogue-text">대사가 여기에 표시됩니다.</div>
+            <span class="click-notice" id="click-notice">클릭하여 계속 ▼</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let scriptData = [];
+    let currentStep = 0;
+    let playerName = "";
+    let targetName = "";
+    let affection = 50;
+    let isChoiceWaiting = false;
+
+    // 캐릭터별 기본 이모지 아이콘
+    const defaultEmojis = {
+        "player": "😎",
+        "프릴": "👑",
+        "다이아나": "🎀",
+        "린": "😼",
+        "외계인": "👾"
+    };
+
+    function updateAffection(amount) {
+        affection += amount;
+        if (affection > 100) affection = 100;
+        if (affection < 0) affection = 0;
+        document.getElementById('affection-score').innerText = affection;
+    }
+
+    function startGame() {
+        const pNameInput = document.getElementById('player-name').value.trim();
+        const pImageInput = document.getElementById('player-image').files[0];
+        const charSelect = document.getElementById('char-select').value;
+        const cImageInput = document.getElementById('char-image').files[0];
+
+        playerName = pNameInput || "대신이";
+        targetName = charSelect;
+
+        // 주인공 이미지 처리 (없을 경우 기본 이모지 아바타)
+        const playerContainer = document.getElementById('player-avatar-container');
+        playerContainer.innerHTML = '';
+        if (pImageInput) {
+            const img = document.createElement('img');
+            img.className = 'char-avatar';
+            const readerP = new FileReader();
+            readerP.onload = e => img.src = e.target.result;
+            readerP.readAsDataURL(pImageInput);
+            playerContainer.appendChild(img);
+        } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'char-avatar-fallback';
+            fallback.innerText = defaultEmojis["player"];
+            playerContainer.appendChild(fallback);
+        }
+
+        // 상대 이미지 처리 (없을 경우 기본 이모지 아바타)
+        const targetContainer = document.getElementById('target-avatar-container');
+        targetContainer.innerHTML = '';
+        if (cImageInput) {
+            const img = document.createElement('img');
+            img.className = 'char-avatar';
+            const readerC = new FileReader();
+            readerC.onload = e => img.src = e.target.result;
+            readerC.readAsDataURL(cImageInput);
+            targetContainer.appendChild(img);
+        } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'char-avatar-fallback';
+            fallback.innerText = defaultEmojis[targetName] || "👧";
+            targetContainer.appendChild(fallback);
+        }
+
+        document.getElementById('player-label').innerText = playerName;
+        document.getElementById('target-label').innerText = targetName;
+
+        buildScenario();
+
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('main-game').style.display = 'block';
+
+        renderStep();
+    }
+
+    function buildScenario() {
+        if (targetName === "프릴") {
+            scriptData = [
+                { speaker: targetName, text: `…하아, 진짜 어이가 없군요. 거기 서 있는 ${playerName} 씨? 나를 얼마나 기다리게 할 작정이었나요?` },
+                { speaker: targetName, text: `내 귀중한 1초는 당신의 평생보다 가치 있거든요? 무릎 꿇고 사과하세요!` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "진심으로 죄송합니다, 프릴 님! (무릎을 꿇는다)", score: +15, nextText: "호오… 본인의 주제를 잘 파악하시네요? 좋아요, 이번 한 번만 사과를 받아드리죠." },
+                        { text: "엥?! 그럼 나는 바나나 먹어야지~", score: -10, nextText: "…지금 내 앞에서 바나나를 까드시는 건가요?! 정신이 나갔군요?!" }
+                    ]
+                },
+                { speaker: "???", text: "믱믱믱믱! 믱믱믱!! (갑자기 하늘에서 핑크색 UFO가 나타났다!)" },
+                { speaker: "믱믱별 외계인", text: "믱!! 인간들아! 지구의 모든 젤리를 빼앗으러 왔다! 믱믱!!" },
+                { speaker: targetName, text: `…하? 이 분홍색 문어같이 생긴 생명체는 뭔가요? 근본 없이 소리를 지르고 난리인가요?!` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "프릴 앞을 막아서며 외계인과 댄스 배틀을 신청한다.", score: +20, nextText: "…!! 어이가 없어서 말이 안 나오네요. 저 기괴한 춤은 또 뭔가요?!" },
+                        { text: "프릴을 외계인 쪽으로 밀쳐버린다.", score: -30, nextText: "지금 나를 인질로 바친 건가요?! 죽고 싶나요, ${playerName} 씨?!" }
+                    ]
+                },
+                { speaker: "믱믱별 외계인", text: "믱?! 너희들의 기묘한 무빙에 감동했다믱… 우주는 물러간다믱! (UFO 승천)" },
+                { speaker: targetName, text: `…결국 제가 제 품위로 우주를 구한 거군요. 절대로 ${playerName} 씨 덕분은 아니니까 착각 마세요.` }
+            ];
+        } else if (targetName === "다이아나") {
+            scriptData = [
+                { speaker: targetName, text: `앗! ${playerName}! 드디어 왔다~! 아침부터 기분 너무 좋아! 히히!` },
+                { speaker: targetName, text: `오늘 나랑 놀려고 아껴둔 엄청난 비장의 무기가 있다구!` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "그게 뭔데? 기대된다!", score: +15, nextText: "짜잔~! 엄청 커다란 무지개맛 왕사탕이지롱!" },
+                        { text: "엥?! 혹시 마술 주전자라도 가져왔어?", score: -5, nextText: "에헤이~ 주전자가 왜 나와! 사탕이라구 사탕!" }
+                    ]
+                },
+                { speaker: "???", text: "믱믱믱! 믱믱믱!! (공중에서 번개가 치며 UFO 등장!)" },
+                { speaker: "믱믱별 외계인", text: "믱! 믱믱별의 왕자를 위해 귀여운 지구인을 납치하겠다믱!" },
+                { speaker: targetName, text: `우와아아?! 엄청 신기하게 생긴 젤리 요정이다! 안녕?! 너도 사탕 먹을래?!` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "다이아나와 같이 믱믱거리며 외계인과 친구가 된다.", score: +20, nextText: "믱믱~!! ${playerName}(이)도 잘한다! 우리 같이 믱믱별로 놀러갈까?!" },
+                        { text: "외계인에게 공룡 울음소리를 질러 퇴치한다.", score: -10, nextText: "크앙?! 깜짝이야! 외계인 도망갔잖아 잉~" }
+                    ]
+                },
+                { speaker: "믱믱별 외계인", text: "믱… 지구인은 너무 무섭다믱! 후퇴다믱! (UFO 도망)" },
+                { speaker: targetName, text: `아쉽다, 우주 친구랑 더 놀 수 있었는데! 그래두 ${playerName}(이)랑 있어서 너무 신났어!` }
+            ];
+        } else if (targetName === "린") {
+            scriptData = [
+                { speaker: targetName, text: `…늦었어.` },
+                { speaker: targetName, text: `…사유 제출해.` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "차가 막혀서 그랬어, 미안해!", score: +10, nextText: "…다음엔 걸어와." },
+                        { text: "엥?! 오늘 일요일인데 내일 출근이야?", score: -15, nextText: "…소리 지르지 마, 기분 나빠." }
+                    ]
+                },
+                { speaker: "???", text: "믱믱믱! 믱믱믱!! (굉음과 함께 빛이 내리쬐며 외계인 강림!)" },
+                { speaker: "믱믱별 외계인", text: "믱! 너희 둘을 믱믱별의 광대로 쓰기 위해 납치한다믱!" },
+                { speaker: targetName, text: `…아, 시끄러.` },
+                { 
+                    type: "choice", 
+                    choices: [
+                        { text: "린을 지키기 위해 외계인에게 냥냥펀치를 날린다.", score: +20, nextText: "…비켜. 너 비웃음당하고 있잖아." },
+                        { text: "외계인한테 살려달라고 싹싹 빈다.", score: -25, nextText: "…한심해." }
+                    ]
+                },
+                { speaker: targetName, text: `…귀찮게 하지 마. (린이 돌을 던져 UFO를 격추시켰다!)` },
+                { speaker: "믱믱별 외계인", text: "믱계엑?! 지구인 너무 강하다믱!! (UFO 폭발 후 도망)" },
+                { speaker: targetName, text: `…상황 종료. 방해꾼도 사라졌으니… 밥이나 먹으러 가.` }
+            ];
+        }
+    }
+
+    function renderStep() {
+        if (currentStep >= scriptData.length) {
+            showEnding();
+            return;
+        }
+
+        const data = scriptData[currentStep];
+
+        if (data.type === "choice") {
+            isChoiceWaiting = true;
+            document.getElementById('click-notice').style.display = 'none';
+            const choiceBox = document.getElementById('choice-container');
+            choiceBox.innerHTML = '';
+            choiceBox.style.display = 'flex';
+
+            data.choices.forEach(c => {
+                const btn = document.createElement('div');
+                btn.className = 'choice-btn';
+                btn.innerText = c.text;
+                btn.onclick = () => selectChoice(c);
+                choiceBox.appendChild(btn);
+            });
+        } else {
+            isChoiceWaiting = false;
+            document.getElementById('click-notice').style.display = 'block';
+            document.getElementById('name-tag').innerText = data.speaker;
+            document.getElementById('dialogue-text').innerText = data.text;
+        }
+    }
+
+    function selectChoice(choice) {
+        updateAffection(choice.score);
+        document.getElementById('choice-container').style.display = 'none';
+        
+        document.getElementById('name-tag').innerText = targetName;
+        document.getElementById('dialogue-text').innerText = choice.nextText.replace("${playerName}", playerName);
+        
+        isChoiceWaiting = false;
+        document.getElementById('click-notice').style.display = 'block';
+        currentStep++;
+    }
+
+    function handleBoxClick() {
+        if (isChoiceWaiting) return;
+        currentStep++;
+        renderStep();
+    }
+
+    function showEnding() {
+        document.getElementById('click-notice').style.display = 'none';
+        document.getElementById('name-tag').innerText = "시스템";
+        
+        if (affection >= 70) {
+            document.getElementById('dialogue-text').innerText = `[HAPPY ENDING] 외계인의 침공을 이겨내고 ${targetName}의 마음을 사로잡았습니다! (최종 호감도: ${affection})`;
+        } else {
+            document.getElementById('dialogue-text').innerText = `[BAD ENDING] 믱믱별 외계인에게 납치당하거나, ${targetName}에게 정이 떨어졌습니다… (최종 호감도: ${affection})`;
+        }
+    }
+</script>
+
+</body>
+</html>
